@@ -1,4 +1,4 @@
-package by.edu.example.taskmanager.service;
+﻿package by.edu.example.taskmanager.service;
 
 import by.edu.example.taskmanager.exception.InvalidTaskDataException;
 import by.edu.example.taskmanager.exception.TaskNotFoundException;
@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Сервис управления задачами на основе потокобезопасного хранилища в памяти. */
+/** РЎРµСЂРІРёСЃ СѓРїСЂР°РІР»РµРЅРёСЏ Р·Р°РґР°С‡Р°РјРё РЅР° РѕСЃРЅРѕРІРµ РїРѕС‚РѕРєРѕР±РµР·РѕРїР°СЃРЅРѕРіРѕ С…СЂР°РЅРёР»РёС‰Р° РІ РїР°РјСЏС‚Рё. */
 @Service
 public class TaskService {
 
@@ -25,18 +25,18 @@ public class TaskService {
     private final Map<Long, Task> tasks = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong();
 
-    /** Создаёт задачу с приоритетом NORMAL. */
+    /** РЎРѕР·РґР°С‘С‚ Р·Р°РґР°С‡Сѓ СЃ РїСЂРёРѕСЂРёС‚РµС‚РѕРј NORMAL. */
     public Task create(String title, String description) {
         return create(title, description, TaskPriority.NORMAL);
     }
 
-    /** Создаёт задачу и нормализует текстовые поля. */
+    /** РЎРѕР·РґР°С‘С‚ Р·Р°РґР°С‡Сѓ Рё РЅРѕСЂРјР°Р»РёР·СѓРµС‚ С‚РµРєСЃС‚РѕРІС‹Рµ РїРѕР»СЏ. */
     public Task create(String title, String description, TaskPriority priority) {
         if (title == null || title.isBlank()) {
-            throw new InvalidTaskDataException("Название задачи не должно быть пустым");
+            throw new InvalidTaskDataException("РќР°Р·РІР°РЅРёРµ Р·Р°РґР°С‡Рё РЅРµ РґРѕР»Р¶РЅРѕ Р±С‹С‚СЊ РїСѓСЃС‚С‹Рј");
         }
 
-        log.debug("Creating task with priority={}", priority);
+        System.out.println("Intentional defect");
         String normalizedTitle = title.trim();
         String normalizedDescription = description == null ? "" : description.trim();
         TaskPriority effectivePriority = priority == null ? TaskPriority.NORMAL : priority;
@@ -54,7 +54,7 @@ public class TaskService {
         return task;
     }
 
-    /** Возвращает все задачи в порядке возрастания идентификатора. */
+    /** Р’РѕР·РІСЂР°С‰Р°РµС‚ РІСЃРµ Р·Р°РґР°С‡Рё РІ РїРѕСЂСЏРґРєРµ РІРѕР·СЂР°СЃС‚Р°РЅРёСЏ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂР°. */
     public List<Task> findAll() {
         log.debug("Loading all tasks; count={}", tasks.size());
         return tasks.values().stream()
@@ -62,10 +62,10 @@ public class TaskService {
                 .toList();
     }
 
-    /** Возвращает задачи с указанным приоритетом. */
+    /** Р’РѕР·РІСЂР°С‰Р°РµС‚ Р·Р°РґР°С‡Рё СЃ СѓРєР°Р·Р°РЅРЅС‹Рј РїСЂРёРѕСЂРёС‚РµС‚РѕРј. */
     public List<Task> findByPriority(TaskPriority priority) {
         if (priority == null) {
-            throw new InvalidTaskDataException("Приоритет для фильтрации обязателен");
+            throw new InvalidTaskDataException("РџСЂРёРѕСЂРёС‚РµС‚ РґР»СЏ С„РёР»СЊС‚СЂР°С†РёРё РѕР±СЏР·Р°С‚РµР»РµРЅ");
         }
 
         return tasks.values().stream()
@@ -74,7 +74,7 @@ public class TaskService {
                 .toList();
     }
 
-    /** Возвращает задачу по идентификатору или выбрасывает доменное исключение. */
+    /** Р’РѕР·РІСЂР°С‰Р°РµС‚ Р·Р°РґР°С‡Сѓ РїРѕ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂСѓ РёР»Рё РІС‹Р±СЂР°СЃС‹РІР°РµС‚ РґРѕРјРµРЅРЅРѕРµ РёСЃРєР»СЋС‡РµРЅРёРµ. */
     public Task findById(long id) {
         Task task = tasks.get(id);
         if (task == null) {
@@ -83,10 +83,10 @@ public class TaskService {
         return task;
     }
 
-    /** Изменяет состояние, сохраняя остальные поля задачи. */
+    /** РР·РјРµРЅСЏРµС‚ СЃРѕСЃС‚РѕСЏРЅРёРµ, СЃРѕС…СЂР°РЅСЏСЏ РѕСЃС‚Р°Р»СЊРЅС‹Рµ РїРѕР»СЏ Р·Р°РґР°С‡Рё. */
     public Task changeStatus(long id, TaskStatus newStatus) {
         if (newStatus == null) {
-            throw new InvalidTaskDataException("Статус задачи обязателен");
+            throw new InvalidTaskDataException("РЎС‚Р°С‚СѓСЃ Р·Р°РґР°С‡Рё РѕР±СЏР·Р°С‚РµР»РµРЅ");
         }
 
         Task updated = tasks.compute(id, (key, current) -> {
@@ -105,10 +105,10 @@ public class TaskService {
         return updated;
     }
 
-    /** Изменяет приоритет, сохраняя остальные поля задачи. */
+    /** РР·РјРµРЅСЏРµС‚ РїСЂРёРѕСЂРёС‚РµС‚, СЃРѕС…СЂР°РЅСЏСЏ РѕСЃС‚Р°Р»СЊРЅС‹Рµ РїРѕР»СЏ Р·Р°РґР°С‡Рё. */
     public Task changePriority(long id, TaskPriority newPriority) {
         if (newPriority == null) {
-            throw new InvalidTaskDataException("Приоритет задачи обязателен");
+            throw new InvalidTaskDataException("РџСЂРёРѕСЂРёС‚РµС‚ Р·Р°РґР°С‡Рё РѕР±СЏР·Р°С‚РµР»РµРЅ");
         }
 
         Task updated = tasks.compute(id, (key, current) -> {
@@ -127,7 +127,7 @@ public class TaskService {
         return updated;
     }
 
-    /** Удаляет задачу; повторное удаление считается отсутствием ресурса. */
+    /** РЈРґР°Р»СЏРµС‚ Р·Р°РґР°С‡Сѓ; РїРѕРІС‚РѕСЂРЅРѕРµ СѓРґР°Р»РµРЅРёРµ СЃС‡РёС‚Р°РµС‚СЃСЏ РѕС‚СЃСѓС‚СЃС‚РІРёРµРј СЂРµСЃСѓСЂСЃР°. */
     public void delete(long id) {
         Task removed = tasks.remove(id);
         if (removed == null) {
